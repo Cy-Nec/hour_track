@@ -1,6 +1,8 @@
 import calendar
 from collections import defaultdict
+from pathlib import Path
 import shutil
+import sqlite3
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
@@ -9,7 +11,7 @@ import os
 import configparser
 from datetime import date, datetime, timedelta
 
-from settings.settings import update_root_path_with_db_file, get_current_db_filename
+from settings.settings import ROOT_PATH, get_full_db_path, update_root_path_with_db_file, get_current_db_filename
 
 from PyQt6.QtWidgets import QApplication, QMainWindow, QDialog, QTreeWidgetItem, QMenu, QMessageBox, QListWidgetItem, QCompleter, QHeaderView, QTableWidget, QTableWidgetItem, QGroupBox, QFileDialog
 from PyQt6.QtGui import QIcon, QPalette, QFontDatabase
@@ -2022,107 +2024,113 @@ class MainWindow(ThemedWindow):
 
     def create_new_database(self):
         """
-        Создаёт новую базу данных с уникальным именем и инициализирует её.
-        Архивирует старую базу данных, если она существует.
+        Создаёт новую БД для нового учебного года и архивирует старую.
+        Безопасно для EXE (закрывает соединения, использует временные пути).
         """
-        print("Создание новой базы данных...")
+        print("=== Начало создания новой базы данных ===")
 
-        # 1. Определить текущий учебный год
         start_year, end_year = self.get_current_academic_year()
         academic_year_str = f"{start_year}-{end_year}"
-        print(f"Определён учебный год: {academic_year_str}")
+        print(f"Учебный год: {academic_year_str}")
 
-        # 2. Сформировать имя новой базы данных
         now = datetime.now()
         new_db_filename = now.strftime("%y-%m-%d_%H-%M") + f"_{academic_year_str}.db"
-        print(f"Имя новой базы данных: {new_db_filename}")
+        print(f"Имя новой БД: {new_db_filename}")
 
-        # 3. Определить пути
-        # Используем get_base_root_path как базовую директорию проекта
         from settings.settings import get_base_root_path
-        base_path = get_base_root_path() # Это Path объект
-        db_dir = base_path / "db" 
-        archive_dir = base_path / "archive" 
-        base_script_path = db_dir / "base_script.sql" 
+        base_path: Path = get_base_root_path()
+        db_dir = base_path / "db"
+        archive_dir = base_path / "archive"
 
         db_dir.mkdir(exist_ok=True)
         archive_dir.mkdir(exist_ok=True)
 
-        new_db_path = db_dir / new_db_filename 
-        new_full_db_path_str = str(new_db_path) # Полный путь как строка
+        current_db_full_path = Path(get_full_db_path())  
+        if not current_db_full_path.exists():
+            QMessageBox.warning(
+                self,
+                "Внимание",
+                "Текущая база данных не найдена. Будет создана новая."
+            )
+            current_db_full_path = None
 
-        # 4. Проверить существующую базу данных в папке db
-        existing_db_path = None
-        for p in db_dir.glob("*.db"):
-            # Исключаем файл с именем, которое мы только что сгенерировали
-            if p.name != new_db_filename:
-                # Дополнительно можно проверить, является ли он текущим, используя get_current_db_filename
-                # Это более надёжно, если вдруг в папке db лежат старые архивы
-                if p.name == get_current_db_filename():
-                     existing_db_path = p
-                     break # Нашли текущий файл БД
+        self.close_all_connections()  
 
-        # 5. Архивировать существующую базу данных
-        if existing_db_path:
-            print(f"Найдена существующая база данных (текущая): {existing_db_path}")
-
-            # Закрываем все соединения перед архивацией
-            self.close_all_connections()
-
-            # Сформировать имя для архива
-            timestamp_for_archive = now.strftime("%Y%m%d_%H%M%S")
-            archive_filename = f"archived_{existing_db_path.name}_{timestamp_for_archive}.db"
-            archive_path = archive_dir / archive_filename
-
+        archived = False
+        if current_db_full_path and current_db_full_path.name != new_db_filename:
             try:
-                shutil.move(str(existing_db_path), str(archive_path))
-                print(f"Существующая база данных архивирована в: {archive_path}")
-            except Exception as e:
-                print(f"Ошибка при архивации базы данных: {e}")
-                QMessageBox.critical(self, "Ошибка", f"Не удалось архивировать существующую базу данных: {e}")
-                return
-        else:
-            print("Текущая база данных для архивации не найдена в папке 'db' или это default.db.")
+                # Формируем имя архива: archived_hour_track.db_20260214_120000.db
+                timestamp = now.strftime("%Y%m%d_%H%M%S")
+                archive_name = f"archived_{current_db_full_path.name}_{timestamp}.db"
+                archive_path = archive_dir / archive_name
 
-        # 6. Создать новую базу данных и инициализировать её
+                shutil.copy2(current_db_full_path, archive_path)
+                print(f"✅ Архивирована старая БД: {archive_path}")
+                archived = True
+            except Exception as e:
+                QMessageBox.critical(
+                    self,
+                    "Ошибка архивации",
+                    f"Не удалось скопировать старую БД:\n{e}\n\nПродолжить без архивации?"
+                )
+                reply = QMessageBox.question(
+                    self, "Продолжить?",
+                    "Архивация не удалась. Создать новую БД без архивации?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+                )
+                if reply != QMessageBox.StandardButton.Yes:
+                    return
+
+        new_db_path = db_dir / new_db_filename
         try:
-            import sqlite3
-            conn = sqlite3.connect(new_full_db_path_str)
+            # Используем sqlite3 напрямую (без DAO), чтобы избежать конфликтов
+            conn = sqlite3.connect(new_db_path)
             cursor = conn.cursor()
 
-            with open(str(base_script_path), 'r', encoding='utf-8') as script_file:
-                init_script = script_file.read()
+            # Читаем и выполняем скрипт
+            script_path = db_dir / "base_script.sql"
+            if not script_path.exists():
+                raise FileNotFoundError(f"Скрипт инициализации не найден: {script_path}")
 
-            cursor.executescript(init_script)
+            with open(script_path, 'r', encoding='utf-8') as f:
+                cursor.executescript(f.read())
             conn.commit()
             conn.close()
 
-            print(f"Новая база данных создана и инициализирована: {new_full_db_path_str}")
+            print(f"✅ Новая БД создана: {new_db_path}")
 
-            update_root_path_with_db_file(new_full_db_path_str)
-            print(f"ROOT_PATH и имя БД обновлены через settings.")
+            # 9. Обновляем глобальные настройки
+            update_root_path_with_db_file(str(new_db_path))
+            print(f"[DEBUG] ROOT_PATH обновлён: {ROOT_PATH}")
 
             self.work_day_dao = WorkDayDAO(db_filename=new_db_filename)
             self.curriculum_dao = CurriculumDAO(db_filename=new_db_filename)
             self.group_dao = GroupDAO(db_filename=new_db_filename)
             self.subject_dao = SubjectDAO(db_filename=new_db_filename)
 
-            print("DAO пересозданы с новой базой данных.")
-
-            QMessageBox.information(self, "Успешно", f"Новая база данных для учебного года {academic_year_str} создана:\n{new_db_filename}\n\nСтарая база данных (если была) перемещена в папку 'archive'.")
-
-            # Перезагружаем данные в интерфейсе, чтобы они отображались из новой БД
             QTimer.singleShot(0, self.load_and_display_work_days)
 
-        except FileNotFoundError:
-            print(f"Файл скрипта инициализации не найден: {base_script_path}")
-            QMessageBox.critical(self, "Ошибка", f"Файл скрипта инициализации не найден: {base_script_path}")
-        except sqlite3.Error as e:
-            print(f"Ошибка SQLite при создании/инициализации базы данных: {e}")
-            QMessageBox.critical(self, "Ошибка", f"Ошибка SQLite при создании базы данных: {e}")
+            msg = f"Новая база данных создана для учебного года {academic_year_str}.\n"
+            if archived:
+                msg += f"Старая БД архивирована в папку 'archive/'."
+            else:
+                msg += "Старая БД не найдена — новая создана с чистого листа."
+            QMessageBox.information(self, "Успех", msg)
+
         except Exception as e:
-            print(f"Неизвестная ошибка при создании базы данных: {e}")
-            QMessageBox.critical(self, "Ошибка", f"Неизвестная ошибка при создании базы данных: {e}")
+            QMessageBox.critical(
+                self,
+                "Ошибка создания БД",
+                f"Не удалось создать новую базу данных:\n{e}"
+            )
+            # Восстанавливаем старую БД, если была
+            if current_db_full_path and current_db_full_path.exists():
+                update_root_path_with_db_file(str(current_db_full_path))
+                self.work_day_dao = WorkDayDAO(db_filename=current_db_full_path.name)
+                self.curriculum_dao = CurriculumDAO(db_filename=current_db_full_path.name)
+                self.group_dao = GroupDAO(db_filename=current_db_full_path.name)
+                self.subject_dao = SubjectDAO(db_filename=current_db_full_path.name)
+                QMessageBox.warning(self, "Восстановлено", "Используется старая БД.")
 
     def open_create_file_dialog(self): # Обновляем метод, который подключен к btn_NewYear
         # Вызываем создание новой базы данных
