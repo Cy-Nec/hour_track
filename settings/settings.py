@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import sys
 
 _BASE_ROOT_PATH = Path(__file__).resolve().parent.parent
 # ROOT_PATH теперь изначально указывает на папку db
@@ -24,8 +25,12 @@ else:
 
 def get_base_root_path():
     """Возвращает базовую директорию проекта."""
-    # Возвращаем _BASE_ROOT_PATH как Path объект
-    return _BASE_ROOT_PATH  # Важно вернуть Path объект, а не строку
+    if getattr(sys, 'frozen', False):
+        # Запуск из EXE — используем директорию EXE
+        return Path(sys.executable).parent
+    else:
+        # Запуск из Python — используем директорию файла settings.py
+        return Path(__file__).resolve().parent.parent
 
 
 def update_root_path_with_db_file(full_db_path):
@@ -49,9 +54,17 @@ def get_current_db_filename():
 def get_full_db_path(db_filename=None):
     """Возвращает полный путь к файлу базы данных."""
     filename_to_use = db_filename if db_filename else _CURRENT_DB_FILENAME
-    full_path = os.path.join(ROOT_PATH, filename_to_use)
-    print(f"[DEBUG Settings] get_full_db_path для '{filename_to_use}' возвращает: {full_path}")  # Добавлено для отладки
-    return full_path
+
+    # Используем базовую директорию проекта
+    from .settings import get_base_root_path
+    base_path = get_base_root_path()
+    db_path = base_path / "db" / filename_to_use
+
+    # Убедимся, что папка db существует
+    db_path.parent.mkdir(exist_ok=True)
+
+    print(f"[DEBUG Settings] get_full_db_path для '{filename_to_use}' возвращает: {db_path}")  # Для отладки
+    return str(db_path)
 
 
 def reset_to_default_db():

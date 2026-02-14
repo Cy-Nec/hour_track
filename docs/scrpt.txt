@@ -6,3 +6,15 @@ pyuic6 -x ui/"mainWindow.ui" -o ui/mainWindow.py
 
 # PowerShell command to compile all files
 Get-ChildItem -Path "ui/*.ui" | ForEach-Object { pyuic6 -x $_.FullName -o "ui/$($_.BaseName).py" }
+
+
+ pyinstaller --onefile --windowed `
+>>     --add-data "db\base_script.sql:db" `
+>>     --add-data "resources:resources" `
+>>     --add-data "themes:themes" `
+>>     --add-data "settings:settings" `
+>>     --hidden-import=PyQt6 `
+>>     --hidden-import=PyQt6.QtWidgets `
+>>     --hidden-import=PyQt6.QtCore `
+>>     --hidden-import=PyQt6.QtGui `
+>>     app.py

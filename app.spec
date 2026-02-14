@@ -1,4 +1,3 @@
-
 # -*- mode: python ; coding: utf-8 -*-
 
 
@@ -6,16 +5,8 @@ a = Analysis(
     ['app.py'],
     pathex=[],
     binaries=[],
-    datas=[
-        ('db', 'db'),
-        ('resources', 'resources'),
-        ('services', 'services'),
-        ('settings', 'settings'),
-        ('themes', 'themes'),
-        ('ui', 'ui'),
-        ('calendar_helper.py', '.'),
-    ],
-    hiddenimports=[],
+    datas=[('db\\base_script.sql', 'db'), ('resources', 'resources'), ('themes', 'themes'), ('settings', 'settings')],
+    hiddenimports=['PyQt6', 'PyQt6.QtWidgets', 'PyQt6.QtCore', 'PyQt6.QtGui'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -31,7 +22,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='hourTrack',
+    name='app',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -44,15 +35,4 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon='resources/icons/hourTrack.ico',
-)
-
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.datas,
-    strip=False,
-    upx=True,
-    upx_exclude=[],
-    name='hourTrack',
 )

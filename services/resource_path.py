@@ -1,11 +1,12 @@
 import sys
-import os
+from pathlib import Path
 
 def resource_path(relative_path):
-    """ Get absolute path to resource, works for dev and for PyInstaller """
+    """Возвращает Path к ресурсу (работает в dev и в EXE)."""
     try:
-        # PyInstaller creates a temp folder and stores path in _MEIPASS
-        base_path = sys._MEIPASS
+        # PyInstaller: временная папка
+        base_path = Path(sys._MEIPASS)
     except Exception:
-        base_path = os.path.abspath(".")
-    return os.path.join(base_path, relative_path)
+        # Разработка: корень проекта
+        base_path = Path(__file__).resolve().parent.parent
+    return base_path / relative_path

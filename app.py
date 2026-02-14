@@ -46,8 +46,10 @@ class ThemeManager(QObject):
         self.font_family = None
 
         # Загрузка шрифта
-        if self.custom_font_path and os.path.exists(self.custom_font_path):
-            font_id = QFontDatabase.addApplicationFont(self.custom_font_path)
+        font_path_str = str(self.custom_font_path)
+
+        if font_path_str and os.path.exists(font_path_str):
+            font_id = QFontDatabase.addApplicationFont(font_path_str)  # ← Теперь OK
             if font_id == -1:
                 print("Не удалось загрузить шрифт через QFontDatabase")
             else:
@@ -56,7 +58,7 @@ class ThemeManager(QObject):
                     self.font_family = font_families[0]
                     print(f"Шрифт успешно загружен: {self.font_family}")
                 else:
-                    print("Не удалось получить имя шрифта из загруженного файла.")
+                    print("Шрифт загружен, но семейства не обнаружены.")
         else:
             print("Путь к шрифту некорректен или файл не существует")
 
@@ -88,8 +90,9 @@ class ThemeManager(QObject):
         return self.current_theme
 
     def get_icon_path(self, name: str) -> str:
-        """Return path to icon"""
-        return resource_path(os.path.join("resources", "icons", self.current_theme, f"{name}.svg"))
+        """Return path to icon (as string for PyQt6 compatibility)"""
+        icon_path = resource_path(os.path.join("resources", "icons", self.current_theme, f"{name}.svg"))
+        return str(icon_path)  
 
     def get_stylesheet(self) -> str:
         """Load QSS theme file"""
@@ -2088,12 +2091,13 @@ class MainWindow(ThemedWindow):
             cursor = conn.cursor()
 
             # Читаем и выполняем скрипт
-            script_path = db_dir / "base_script.sql"
+            script_path = resource_path("db/base_script.sql")
+            print(f"[DEBUG] Путь к скрипту: {script_path}")
             if not script_path.exists():
                 raise FileNotFoundError(f"Скрипт инициализации не найден: {script_path}")
 
             with open(script_path, 'r', encoding='utf-8') as f:
-                cursor.executescript(f.read())
+                init_script = f.read()
             conn.commit()
             conn.close()
 
