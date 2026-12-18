@@ -4,7 +4,7 @@ hour_track.code-workspace
 /dist
 /build
 /archive
-
+# Локальные пользовательские данные — не должны попадать в репозиторий
 /db/*.db
 /settings_current_db.txt
 /settings/config.ini
