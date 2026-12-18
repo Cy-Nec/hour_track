@@ -5,8 +5,22 @@ a = Analysis(
     ['app.py'],
     pathex=[],
     binaries=[],
+<<<<<<< HEAD
     datas=[('db\\base_script.sql', 'db'), ('resources', 'resources'), ('themes', 'themes'), ('settings', 'settings')],
     hiddenimports=['PyQt6', 'PyQt6.QtWidgets', 'PyQt6.QtCore', 'PyQt6.QtGui'],
+=======
+    datas=[
+        ('resources', 'resources'),
+        ('services', 'services'),
+        ('settings', 'settings'),
+        ('themes', 'themes'),
+        ('ui', 'ui'),
+        ('calendar_helper.py', '.'),
+        # Скрипт инициализации БД — часть программы, а не пользовательские данные
+        ('db/base_script.sql', 'db'),
+    ],
+    hiddenimports=[],
+>>>>>>> 6710422 (feat: разнести окна по модулям, выбор БД — в config.ini)
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

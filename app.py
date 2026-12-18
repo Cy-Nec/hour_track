@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import calendar
 from collections import defaultdict
 from pathlib import Path
@@ -6,18 +7,23 @@ import sqlite3
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
+=======
+"""Hour Track - application entry point."""
+>>>>>>> 6710422 (feat: разнести окна по модулям, выбор БД — в config.ini)
 import sys
-import os
-import configparser
-from datetime import date, datetime, timedelta
 
+<<<<<<< HEAD
 from settings.settings import ROOT_PATH, get_full_db_path, update_root_path_with_db_file, get_current_db_filename
+=======
+from PyQt6.QtWidgets import QApplication
+>>>>>>> 6710422 (feat: разнести окна по модулям, выбор БД — в config.ini)
 
-from PyQt6.QtWidgets import QApplication, QMainWindow, QDialog, QTreeWidgetItem, QMenu, QMessageBox, QListWidgetItem, QCompleter, QHeaderView, QTableWidget, QTableWidgetItem, QGroupBox, QFileDialog
-from PyQt6.QtGui import QIcon, QPalette, QFontDatabase
-from PyQt6 import QtWidgets, QtCore
-from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot, Qt, QTimer
+from settings.settings import get_base_root_path
+from windows.base.theme_manager import ThemeManager
+from windows.main_window import MainWindow
+from windows.dialogs.first_steps import FirstStepsDialog
 
+<<<<<<< HEAD
 from services.work_day_services import WorkDayDAO
 from ui.mainWindow import Ui_MainWindow
 from ui.newYearDialog import Ui_Dialog_NewYear
@@ -2734,6 +2740,8 @@ class MainWindow(ThemedWindow):
         dialog = YearEditDialog(self.theme_manager, self.group_dao, self.subject_dao, self.curriculum_dao) 
         dialog.exec()
         
+=======
+>>>>>>> 6710422 (feat: разнести окна по модулям, выбор БД — в config.ini)
 
 if __name__ == '__main__':
     app = QApplication(sys.argv)
@@ -2741,9 +2749,20 @@ if __name__ == '__main__':
     # Create themeManager
     theme_manager = ThemeManager()
 
+    # Проверяем, есть ли уже база данных.
+    # Важно сделать это ДО создания MainWindow: при создании оно подключается
+    # к базе и может создать пустой файл, а нам нужно знать состояние «до».
+    db_dir = get_base_root_path() / "db"
+    db_already_exists = bool(list(db_dir.glob("*.db")))
+
     # Create MainWindow
     window = MainWindow(theme_manager)
     window.show()
 
-    sys.exit(app.exec())
+    # Если база данных ещё не создана (первый запуск) —
+    # показываем окно «Начало работы» с первым шагом: создать базу данных.
+    if not db_already_exists:
+        dialog = FirstStepsDialog(theme_manager, window)
+        dialog.exec()
 
+    sys.exit(app.exec())

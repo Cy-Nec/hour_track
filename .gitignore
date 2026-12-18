@@ -4,3 +4,7 @@ hour_track.code-workspace
 /dist
 /build
 /archive
+
+/db/*.db
+/settings_current_db.txt
+/settings/config.ini
