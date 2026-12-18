@@ -51,8 +51,10 @@ QComboBox {
 QTableView {
     background: rgb(22, 32, 42); /* Тёмно-синий фон таблицы */
     border: none;
-    /* color: white; <-- НЕ НУЖНО, наследуется от * */
+    /* ВАЖНО: color из * НЕ работает для выделенных ячеек —
+       они берут цвет из палитры системы, поэтому задаем его явно */
     selection-background-color: rgba(60, 100, 160, 180); /* Синий при выделении */
+    selection-color: white; /* Белый текст в выделенной ячейке */
 }
 
 QTableView::item {

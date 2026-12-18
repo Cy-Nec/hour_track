@@ -1,0 +1,219 @@
+/*
+MainWindow — Учебная тема (светлая, палитра "Educational App")
+Фон #EEF2FF, текст #1E1B4B, карточки белые, рамка #C7D2FE, акцент #EA580C
+*/
+
+/* === ГЛОБАЛЬНЫЕ СТИЛИ === */
+* {
+    color: rgb(30, 27, 75); /* Тёмно-индиговый текст по умолчанию (#1E1B4B) */
+}
+
+QMainWindow {
+    background: rgb(238, 242, 255); /* Светло-индиговый фон основного окна (#EEF2FF) */
+}
+
+/* === КНОПКИ === */
+QPushButton {
+    background: rgb(255, 255, 255); /* Белый фон кнопки (карточка) */
+    border: 1px solid rgb(199, 210, 254); /* Индиговая рамка (#C7D2FE) */
+    font-size: 14px;
+}
+QPushButton:hover {
+    background: rgb(235, 238, 248); /* Приглушённый фон при наведении (#EBEEF8) */
+}
+/* Конкретная кнопка поиска */
+QPushButton#btn_Search {
+    border-radius: 4px; /* Скруглённые углы */
+}
+
+/* === ВКЛАДКИ === */
+QTabWidget::pane {
+    border: none; /* Убираем рамку */
+    background: rgba(255, 255, 255, 50); /* Лёгкий полупрозрачный фон */
+}
+QTabBar::tab {
+    background: rgb(235, 238, 248); /* Приглушённый фон вкладки */
+    font-size: 14px; /* Размер шрифта */
+}
+QTabBar::tab:selected {
+    background: rgba(255, 255, 255, 220); /* Почти белый фон для активной вкладки */
+}
+QTabBar::tab:hover {
+    background: rgba(255, 255, 255, 160); /* Белее при наведении */
+}
+
+/* === ТАБЛИЦА === */
+QTableView {
+    background: rgb(255, 255, 255); /* Белый фон таблицы */
+    border: none; /* Убираем рамку */
+    /* ВАЖНО: color из * НЕ работает для выделенных ячеек —
+       они берут цвет из палитры системы, поэтому задаем его явно */
+    selection-background-color: rgb(199, 210, 254); /* Индиговый фон при выделении */
+    selection-color: rgb(30, 27, 75); /* Тёмно-индиговый текст в выделенной ячейке */
+}
+
+QTableView::item {
+    padding: 4px; /* Отступы внутри ячейки */
+    min-height: 28px; /* Минимальная высота строки */
+    border: none; /* Убираем границы ячеек */
+    background: rgb(255, 255, 255); /* Белый фон ячейки */
+}
+
+/* Заголовок столбцов таблицы */
+QHeaderView::section {
+    background-color: rgb(235, 238, 248); /* Приглушённый фон заголовка */
+    padding: 4px 8px; /* Отступы */
+    min-height: 20px; /* Минимальная высота */
+    font-size: 14px; /* Размер шрифта */
+}
+
+QTableWidget QHeaderView:vertical::section {
+    background-color: rgb(235, 238, 248);
+}
+/* Угол между заголовками (левый верхний угол) */
+QTableCornerButton::section {
+    background-color: rgb(235, 238, 248);
+}
+
+/* Скрываем вертикальный заголовок (номера строк) — скрывается в коде */
+QTableView::verticalHeader {
+    width: 0px; /* Убираем ширину */
+    border: none; /* Убираем рамку */
+    background: transparent; /* Прозрачный фон */
+}
+
+/* === ПОЛОСЫ ПРОКРУТКИ === */
+QScrollBar:horizontal {
+    background: rgb(255, 255, 255); /* Фон полосы */
+    height: 16px; /* Высота */
+    border: none; /* Убираем рамку */
+}
+QScrollBar::handle:horizontal {
+    background: rgb(199, 210, 254); /* Индиговый цвет ползунка (#C7D2FE) */
+    min-width: 20px; /* Минимальная ширина */
+    border-radius: 8px; /* Скруглённые углы */
+}
+/* Убираем стрелки */
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+    width: 0px;
+}
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
+    background: none;
+}
+
+QScrollBar:vertical {
+    background: rgb(255, 255, 255);
+    width: 16px;
+    border: none;
+}
+QScrollBar::handle:vertical {
+    background: rgb(199, 210, 254);
+    min-height: 20px;
+    border-radius: 8px;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: none;
+}
+
+/* === ГРУППОВЫЕ РАМКИ === */
+QGroupBox {
+    border: 1px solid rgb(199, 210, 254); /* Индиговая рамка */
+    border-radius: 4px; /* Скруглённые углы */
+    margin-top: 1ex; /* Отступ сверху для заголовка */
+}
+QGroupBox::title {
+    subcontrol-origin: margin; /* Позиционирование относительно margin */
+    subcontrol-position: top left; /* Слева сверху */
+    left: 10px; /* Смещение вправо */
+    padding: 0 3px 0 3px; /* Отступы вокруг текста */
+}
+
+/* === ПОЛЯ ВВОДА === */
+QLineEdit {
+    background: rgb(255, 255, 255); /* Белый фон */
+    border: 1px solid rgb(199, 210, 254); /* Индиговая рамка */
+    border-radius: 4px; /* Скруглённые углы */
+    selection-background-color: rgb(199, 210, 254); /* Цвет фона при выделении текста */
+}
+
+/* === МЕНЮ === */
+QMenuBar {
+    background: rgb(238, 242, 255); /* Тот же светлый фон */
+}
+QMenuBar::item {
+    background: transparent; /* Прозрачный фон пункта */
+    padding: 4px 8px; /* Отступы */
+    border-radius: 4px; /* Скруглённые углы */
+}
+QMenuBar::item:selected {
+    background: rgb(235, 238, 248); /* Приглушённый фон при наведении */
+}
+
+QMenu {
+    background: rgb(238, 242, 255); /* Тот же светлый фон */
+    border: 1px solid rgb(199, 210, 254); /* Индиговая рамка */
+}
+QMenu::item {
+    padding: 4px 20px; /* Отступы */
+    background: transparent; /* Прозрачный фон */
+}
+QMenu::item:selected {
+    background: rgb(235, 238, 248); /* Приглушённый фон при наведении */
+}
+
+/*
+Dialog windows
+*/
+QDialog {
+    background: rgb(238, 242, 255); /* Тот же светлый фон */
+}
+QTreeWidget {
+    background: rgb(255, 255, 255); /* Белый фон */
+    font-size: 14px
+}
+QHeaderView::section {
+    background-color: rgb(235, 238, 248); /* Приглушённый фон заголовка */
+}
+QListWidget {
+    background: rgb(255, 255, 255); /* Белый фон */
+}
+
+/*Combo-Box*/
+QComboBox {
+    background: rgb(255, 255, 255); /* Белый фон */
+    border: 1px solid rgb(199, 210, 254); /* Индиговая рамка */
+    border-radius: 4px;
+    padding: 4px 8px;
+    color: rgb(30, 27, 75); /* Тёмно-индиговый текст */
+}
+
+QComboBox:hover {
+    background: rgb(235, 238, 248); /* Приглушённый фон при наведении */
+}
+
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 20px;
+    border-left: 1px solid rgb(199, 210, 254);
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+
+QComboBox::down-arrow {
+    image: url(:/icons/down_arrow.png); /* Укажите путь к иконке */
+    width: 12px;
+    height: 12px;
+}
+
+/* Всплывающее меню */
+QComboBox QAbstractItemView {
+    background: rgb(255, 255, 255);
+    color: rgb(30, 27, 75);
+    border: 1px solid rgb(199, 210, 254);
+    selection-background-color: rgb(199, 210, 254);
+    padding: 4px;
+}
